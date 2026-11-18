@@ -25,9 +25,13 @@ Standard match prediction models often rely entirely on cumulative ELO or lifeti
 
 ---
 
-# Feature Schema (15 Distinct Features)
+## Feature Schema (15 Distinct Features)
 
-Each row in the dataset represents a single unique 3v3 Trials of Osiris match. All input features (except the environment) are calculated as differences between Team A and Team B.
+> 📖 **Detailed Schema Documentation:**
+> * [RAW_SCHEMA.md](RAW_SCHEMA.md) – Raw telemetry ingestion, Bungie PGCR architecture, and unfiltered dataset specification (`data/raw/trials_matches_unfiltered.csv`).
+> * [CLEAN_SCHEMA.md](CLEAN_SCHEMA.md) – Sanitized modeling schema, data hygiene rules, and K/D lobby filtering threshold specification (`data/processed/trials_matches_cleaned.csv`).
+
+Each row in the dataset represents a single unique 3v3 Trials of Osiris match. All input features (except the environment) are calculated as differences between Team A and Team B ($\text{Team A} - \text{Team B}$).
 
 1. map_hash (Environment, Categorical) — The specific PvP map played (`activityDetails.referenceId`)
 2. delta_warlocks (Class Comp, Integer) — Team A Warlock count minus Team B Warlock count

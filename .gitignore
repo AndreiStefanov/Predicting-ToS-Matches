@@ -1,0 +1,24 @@
+# Virtual Environment
+.venv/
+env/
+venv/
+ENV/
+
+# Secrets and Environment Variables
+.env
+*.env.local
+
+# Python cache and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Data Directory (Raw telemetry, PGCR JSON cache, SQLite manifest, CSV and Parquet datasets)
+data/
+
+# OS and Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

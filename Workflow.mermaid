@@ -1,0 +1,32 @@
+graph TD
+    %% Styling
+    classDef api fill:#f9f,stroke:#333,stroke-width:2px;
+    classDef raw fill:#bbf,stroke:#333,stroke-width:2px;
+    classDef trans fill:#ff9,stroke:#333,stroke-width:2px;
+    classDef clean fill:#bfb,stroke:#333,stroke-width:2px;
+    classDef model fill:#fbb,stroke:#333,stroke-width:2px;
+
+    subgraph 1. Ingestion ["1. API Calls & Raw Data"]
+        BungieAPI["Bungie.net API <br/> (GetPostGameCarnageReport)"]:::api --> RawJSON["Raw JSON Responses <br/> (data/raw/)"]:::raw
+        SQLiteManifest["Local SQLite Manifest <br/> (Item & Map Definitions)"]:::api --> RawJSON
+    end
+
+    subgraph 2. Transformation ["2. Processing & Calculation Module"]
+        RawJSON --> Parser["Python Parser <br/> (Extract Match Objects)"]:::trans
+        Parser --> DeltasCalc["Delta & Stat Engine <br/> - Class Counts & Diversity <br/> - Weapon Archetype Subtypes <br/> - Synergy & Playstyle Ratios <br/> - Rolling Team K/D (delta_team_kd)"]:::trans
+    end
+
+    subgraph 3. Dataset Cleaning ["3. Cleaned Schema & Data Hygiene"]
+        DeltasCalc --> LobbyFilter{"Lobby Hygiene Filter <br/> (Drop Extreme Skill Outliers / Blowouts)"}:::clean
+        LobbyFilter --> CleanedDataset["Cleaned Dataset <br/> (data/processed/ 1,5+ Features + Target Y)"]:::clean
+    end
+
+    subgraph 4. Modeling ["4. Model A / Model B Benchmarking"]
+        CleanedDataset --> Split["Chronological Train/Test Split"]:::model
+        
+        Split --> ModelA["Model A: Pure Loadout & Composition <br/> - Excludes delta_team_kd <br/> - Evaluates tactical predictive power"]:::model
+        Split --> ModelB["Model B: Composition + Skill Control <br/> - Includes delta_team_kd <br/> - Evaluates incremental lift"]:::model
+
+        ModelA --> Benchmarks["Algorithms: Random Forest & XGBoost <br/> Metrics: Accuracy, F1, ROC-AUC"]:::model
+        ModelB --> Benchmarks
+    end
